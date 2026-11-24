@@ -8,6 +8,8 @@ using TMPro;
 
 public class Settings : MonoBehaviour
 {
+    public static readonly string[] VolumeNames = { "MasterVolume", "MusicVolume", "AmbienceVolume", "EffectsVolume" };
+
     Resolution[] resolutions;
     public TMP_Dropdown resolutionDropdown;
 
@@ -71,22 +73,22 @@ public class Settings : MonoBehaviour
     }
     public void ChangeMasterVolume()
     {
-        audioMixer.SetFloat("MasterVolume", MasterSlider.value);
+        ChangeVolume("MasterVolume", MasterSlider.value);
     }
 
     public void ChangeMusicVolume()
     {
-        audioMixer.SetFloat("MusicVolume", MusicSlider.value);
+        ChangeVolume("MusicVolume", MusicSlider.value);
     }
 
     public void ChangeAmbienceVolume()
     {
-        audioMixer.SetFloat("AmbienceVolume", AmbienceSlider.value);
+        ChangeVolume("AmbienceVolume", AmbienceSlider.value);
     }
 
     public void ChangeEffectsVolume()
     {
-        audioMixer.SetFloat("EffectsVolume", EffectsSlider.value);
+        ChangeVolume("EffectsVolume", EffectsSlider.value);
     }
 
     private void LoadVolume()
@@ -97,11 +99,14 @@ public class Settings : MonoBehaviour
         EffectsSlider.value = PlayerPrefs.GetFloat("EffectsVolume");
     }
 
-    private void SaveVolume()
+    private void ChangeVolume(string volumeName, float value)
     {
-        PlayerPrefs.SetFloat("MasterVolume", MasterSlider.value);
-        PlayerPrefs.SetFloat("MusicVolume", MusicSlider.value);
-        PlayerPrefs.SetFloat("AmbienceVolume", AmbienceSlider.value);
-        PlayerPrefs.SetFloat("EffectsVolume", EffectsSlider.value);
+        audioMixer.SetFloat(volumeName, value);
+        PlayerPrefs.SetFloat(volumeName, value);
+    }
+
+    private void OnDisable()
+    {
+        PlayerPrefs.Save();
     }
 }

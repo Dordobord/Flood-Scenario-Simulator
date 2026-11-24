@@ -43,6 +43,8 @@ public class AudioManager : MonoBehaviour
 
     private IEnumerator Start()
     {
+        ApplySavedVolume();
+
         if (TaskManager.Instance != null) TaskManager.Instance.TaskCompleted += OnTaskCompleted;
         GameEvents.PreparationEnded += OnPreparationEnded;
 
@@ -56,6 +58,16 @@ public class AudioManager : MonoBehaviour
         GameEvents.PreparationEnded -= OnPreparationEnded;
 
         if (Instance == this) Instance = null;
+    }
+
+    private void ApplySavedVolume()
+    {
+        if (sfxGroup == null) return;
+
+        foreach (string volumeName in Settings.VolumeNames)
+        {
+            if (PlayerPrefs.HasKey(volumeName)) sfxGroup.audioMixer.SetFloat(volumeName, PlayerPrefs.GetFloat(volumeName));
+        }
     }
 
     public static void PlaySfx(AudioClip clip)
