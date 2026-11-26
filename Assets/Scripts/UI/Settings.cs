@@ -10,8 +10,11 @@ public class Settings : MonoBehaviour
 {
     public static readonly string[] VolumeNames = { "MasterVolume", "MusicVolume", "AmbienceVolume", "EffectsVolume" };
 
-    Resolution[] resolutions;
+    private List <Resolution> resolutions = new List<Resolution>();
     public TMP_Dropdown resolutionDropdown;
+
+    public Toggle fullscreenToggle;
+    bool isFullscreen;
 
     [SerializeField] private Slider MasterSlider;
     [SerializeField] private Slider MusicSlider;
@@ -21,36 +24,51 @@ public class Settings : MonoBehaviour
     private void Start()
     {
         InitializeResolutionDropdown();
+        resolutionDropdown.onValueChanged.AddListener(SetResolution);
+
+        isFullscreen = true;
+
         SetVolumeSliders();
     }
 
+    void LoadSettings()
+    {
+        int Index = PlayerPrefs.GetInt("resolution");
+        PlayerPrefs.GetInt("resolution"); 
+        SetResolution(Index);
+    }
     private void InitializeResolutionDropdown()
     {
-        resolutions = Screen.resolutions;
-        resolutionDropdown.ClearOptions();
+        resolutions.Clear();
         List<string> options = new List<string>();
-        int currentResolutionIndex = 0;
 
-        for (int i = 0; i < resolutions.Length; i++)
+        foreach(Resolution res in Screen.resolutions)
         {
-            string option = resolutions[i].width + "x" + resolutions[i].height;
-            options.Add(option);
+            if(resolutions.Exists(r => r.width == res.width && r.height == res.height))
+                continue;
 
-            if (resolutions[i].width == Screen.currentResolution.width && resolutions[i].height == Screen.currentResolution.height)
-            {
-                currentResolutionIndex = i;
-            }
+            resolutions.Add(res);
+            options.Add(res.width + " x " + res.height);
         }
 
+        resolutionDropdown.ClearOptions();
         resolutionDropdown.AddOptions(options);
-        resolutionDropdown.value = currentResolutionIndex;
-        resolutionDropdown.RefreshShownValue();
     }
 
     public void SetResolution(int resolutionIndex)
     {
-        Resolution resolution = resolutions[resolutionIndex];
-        Screen.SetResolution(resolution.width, resolution.height, Screen.fullScreen);
+        Resolution res = resolutions[resolutionIndex];
+        Screen.SetResolution(res.width, res.height, Screen.fullScreen);
+        resolutionDropdown.value = resolutionIndex;
+        Screen.fullScreen = true;
+        PlayerPrefs.SetInt("resolution", resolutionIndex);
+    }
+
+    public void ChangeFullscreen()
+    {
+        isFullscreen = !isFullscreen;
+        Screen.fullScreen = isFullscreen;
+        PlayerPrefs.SetInt("fullscreen", isFullscreen ? 1 : 0);
     }
 
     private void SetVolumeSliders()
