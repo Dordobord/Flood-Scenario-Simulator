@@ -157,6 +157,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 15b0bfcfd6a727941b50de8e0b15b761, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ScenarioButton
+  scenario: {fileID: 0}
   button: {fileID: 8311323955080220476}
   background: {fileID: 6033874165287217310}
   label: {fileID: 7465461788290906360}
@@ -229,8 +230,8 @@ MonoBehaviour:
       m_Calls: []
   m_text: Scenario
   m_isRightToLeft: 0
-  m_fontAsset: {fileID: 11400000, guid: 38133bb0635acec4986d8fe76c18858d, type: 2}
-  m_sharedMaterial: {fileID: 6700927816403088213, guid: 38133bb0635acec4986d8fe76c18858d, type: 2}
+  m_fontAsset: {fileID: 11400000, guid: 29e9126ae2d200d449b0e66335c8a4be, type: 2}
+  m_sharedMaterial: {fileID: 2503369293444409555, guid: 29e9126ae2d200d449b0e66335c8a4be, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []
@@ -249,7 +250,7 @@ MonoBehaviour:
   m_spriteAsset: {fileID: 0}
   m_tintAllSprites: 0
   m_StyleSheet: {fileID: 0}
-  m_TextStyleHashCode: 0
+  m_TextStyleHashCode: -1183493901
   m_overrideHtmlColors: 0
   m_faceColor:
     serializedVersion: 2
