@@ -32,6 +32,21 @@ public class HouseDoor : MonoBehaviour, IInteractable
         closedRotation = hinge.localRotation;
         isOpen = startOpen;
         if (isOpen) hinge.localRotation = TargetRotation();
+
+        GameEvents.PreparationEnded += CloseForEvacuation;
+    }
+
+    private void OnDestroy()
+    {
+        GameEvents.PreparationEnded -= CloseForEvacuation;
+    }
+
+    // The player leaves the house during the transition screen, so shut the door
+    // instantly. Otherwise a door left open is still open when they look back.
+    private void CloseForEvacuation()
+    {
+        isOpen = false;
+        if (hinge != null) hinge.localRotation = closedRotation;
     }
 
     public void Interact()

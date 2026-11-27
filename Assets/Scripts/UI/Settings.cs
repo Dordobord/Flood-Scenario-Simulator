@@ -9,43 +9,63 @@ using TMPro;
 public class Settings : MonoBehaviour
 {
     public static readonly string[] VolumeNames = { "MasterVolume", "MusicVolume", "AmbienceVolume", "EffectsVolume" };
+    private const float MinVolumeDb = -80f;
+    private const float MaxVolumeDb = 0f;
 
     private List <Resolution> resolutions = new List<Resolution>();
     public TMP_Dropdown resolutionDropdown;
 
     public Toggle fullscreenToggle;
-    bool isFullscreen;
 
     [SerializeField] private Slider MasterSlider;
     [SerializeField] private Slider MusicSlider;
     [SerializeField] private Slider AmbienceSlider;
     [SerializeField] private Slider EffectsSlider;
     public AudioMixer audioMixer;
+
+    // Settings must start hidden even if its box is ticked in the scene.
+    // At load the scene is not marked loaded yet (or, when pressing Play inside
+    // the scene in the Editor, it is the very first frame), so this only hides it
+    // at load. When the Settings button opens it later, it stays open.
+    private void Awake()
+    {
+        bool sceneStarting = !gameObject.scene.isLoaded || Time.frameCount <= 1;
+        if (sceneStarting) gameObject.SetActive(false);
+    }
+
     private void Start()
     {
         InitializeResolutionDropdown();
         resolutionDropdown.onValueChanged.AddListener(SetResolution);
 
-        isFullscreen = true;
+        fullscreenToggle.SetIsOnWithoutNotify(Screen.fullScreen);
+        fullscreenToggle.onValueChanged.AddListener(SetFullscreen);
 
         SetVolumeSliders();
     }
 
-    void LoadSettings()
+    // The pause menu copies of this prefab have no slider events and a 0 to 1 range,
+    // so set the decibel range and connect each slider here for every scene.
+    private void SetupVolumeSlider(Slider slider, UnityEngine.Events.UnityAction onChange)
     {
-        int Index = PlayerPrefs.GetInt("resolution");
-        PlayerPrefs.GetInt("resolution"); 
-        SetResolution(Index);
+        slider.minValue = MinVolumeDb;
+        slider.maxValue = MaxVolumeDb;
+        slider.onValueChanged.AddListener(value => onChange());
     }
+
     private void InitializeResolutionDropdown()
     {
         resolutions.Clear();
         List<string> options = new List<string>();
+        int currentIndex = 0;
 
-        foreach(Resolution res in Screen.resolutions)
+        foreach (Resolution res in Screen.resolutions)
         {
-            if(resolutions.Exists(r => r.width == res.width && r.height == res.height))
+            if (resolutions.Exists(r => r.width == res.width && r.height == res.height))
                 continue;
+
+            if (res.width == Screen.width && res.height == Screen.height)
+                currentIndex = resolutions.Count;
 
             resolutions.Add(res);
             options.Add(res.width + " x " + res.height);
@@ -53,41 +73,52 @@ public class Settings : MonoBehaviour
 
         resolutionDropdown.ClearOptions();
         resolutionDropdown.AddOptions(options);
+        resolutionDropdown.SetValueWithoutNotify(currentIndex);
+        resolutionDropdown.RefreshShownValue();
     }
 
     public void SetResolution(int resolutionIndex)
     {
+        if (resolutionIndex < 0 || resolutionIndex >= resolutions.Count) return;
+
         Resolution res = resolutions[resolutionIndex];
         Screen.SetResolution(res.width, res.height, Screen.fullScreen);
-        resolutionDropdown.value = resolutionIndex;
-        Screen.fullScreen = true;
-        PlayerPrefs.SetInt("resolution", resolutionIndex);
     }
 
-    public void ChangeFullscreen()
+    public void SetFullscreen(bool isFullscreen)
     {
-        isFullscreen = !isFullscreen;
         Screen.fullScreen = isFullscreen;
-        PlayerPrefs.SetInt("fullscreen", isFullscreen ? 1 : 0);
     }
 
     private void SetVolumeSliders()
     {
         if (!PlayerPrefs.HasKey("MasterVolume"))
-            PlayerPrefs.SetFloat("MasterVolume", 1f);
+            PlayerPrefs.SetFloat("MasterVolume", MaxVolumeDb);
 
         if (!PlayerPrefs.HasKey("MusicVolume"))
-            PlayerPrefs.SetFloat("MusicVolume", 1f);
+            PlayerPrefs.SetFloat("MusicVolume", MaxVolumeDb);
 
         if (!PlayerPrefs.HasKey("AmbienceVolume"))
-            PlayerPrefs.SetFloat("AmbienceVolume", 1f);
+            PlayerPrefs.SetFloat("AmbienceVolume", MaxVolumeDb);
 
         if (!PlayerPrefs.HasKey("EffectsVolume"))
-            PlayerPrefs.SetFloat("EffectsVolume", 1f);
+            PlayerPrefs.SetFloat("EffectsVolume", MaxVolumeDb);
 
         PlayerPrefs.Save();
 
-        LoadVolume();
+        // Read the saved volumes first: changing a slider's range can fire its events
+        // and overwrite the saved value before it is loaded.
+        float master = PlayerPrefs.GetFloat("MasterVolume");
+        float music = PlayerPrefs.GetFloat("MusicVolume");
+        float ambience = PlayerPrefs.GetFloat("AmbienceVolume");
+        float effects = PlayerPrefs.GetFloat("EffectsVolume");
+
+        SetupVolumeSlider(MasterSlider, ChangeMasterVolume);
+        SetupVolumeSlider(MusicSlider, ChangeMusicVolume);
+        SetupVolumeSlider(AmbienceSlider, ChangeAmbienceVolume);
+        SetupVolumeSlider(EffectsSlider, ChangeEffectsVolume);
+
+        LoadVolume(master, music, ambience, effects);
     }
     public void ChangeMasterVolume()
     {
@@ -109,12 +140,17 @@ public class Settings : MonoBehaviour
         ChangeVolume("EffectsVolume", EffectsSlider.value);
     }
 
-    private void LoadVolume()
+    private void LoadVolume(float master, float music, float ambience, float effects)
     {
-        MasterSlider.value = PlayerPrefs.GetFloat("MasterVolume");
-        MusicSlider.value = PlayerPrefs.GetFloat("MusicVolume");
-        AmbienceSlider.value = PlayerPrefs.GetFloat("AmbienceVolume");
-        EffectsSlider.value = PlayerPrefs.GetFloat("EffectsVolume");
+        MasterSlider.SetValueWithoutNotify(master);
+        MusicSlider.SetValueWithoutNotify(music);
+        AmbienceSlider.SetValueWithoutNotify(ambience);
+        EffectsSlider.SetValueWithoutNotify(effects);
+
+        ChangeMasterVolume();
+        ChangeMusicVolume();
+        ChangeAmbienceVolume();
+        ChangeEffectsVolume();
     }
 
     private void ChangeVolume(string volumeName, float value)

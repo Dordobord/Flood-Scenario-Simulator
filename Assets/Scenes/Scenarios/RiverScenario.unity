@@ -15028,6 +15028,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: PauseMenuUI
       objectReference: {fileID: 0}
+    - target: {fileID: 7430452940061465619, guid: ca0dc0cb654b1e1439bd60770e78a7ea, type: 3}
+      propertyPath: m_IsActive
+      value: 1
+      objectReference: {fileID: 0}
     - target: {fileID: 8037474641833291580, guid: ca0dc0cb654b1e1439bd60770e78a7ea, type: 3}
       propertyPath: m_AdditionalShaderChannelsFlag
       value: 25
